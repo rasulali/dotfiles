@@ -116,4 +116,3 @@ fpath=(/Users/rasul/.docker/completions $fpath)
 
 # Conda
 source /opt/homebrew/Caskroom/miniforge/base/etc/profile.d/conda.sh
-export PATH="$HOME/.grok/bin:$PATH"
