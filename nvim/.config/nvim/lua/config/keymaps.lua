@@ -17,15 +17,34 @@ map("n", "<A-k>", ":m .-2<CR>", opts)
 -- Duplicate the line
 map("n", "<A-y>", ":t .<CR>", opts)
 
+-- Toggle Neovim's built-in file explorer sidebar.
+map("n", "<A-n>", "<Cmd>Lexplore!<CR>", { noremap = true, silent = true, desc = "Toggle File Explorer" })
+
 -- Insert empty line(s)
 map("n", "<leader>o", "'m`' . v:count1 . 'o<Esc>``'", opts_expr)
 map("n", "<leader>O", "'m`' . v:count1 . 'O<Esc>``'", opts_expr)
 
--- Better window navigation
-map("n", "<C-h>", "<C-w>h", opts)
-map("n", "<C-j>", "<C-w>j", opts)
-map("n", "<C-k>", "<C-w>k", opts)
-map("n", "<C-l>", "<C-w>l", opts)
+-- Move between Neovim splits and tmux panes with the same keys.
+local function navigate(direction, tmux_direction)
+	local current = vim.api.nvim_get_current_win()
+	vim.cmd.wincmd(direction)
+	if vim.api.nvim_get_current_win() == current and vim.env.TMUX then
+		vim.system({ "tmux", "select-pane", "-" .. tmux_direction }, { text = true })
+	end
+end
+
+map("n", "<C-h>", function()
+	navigate("h", "L")
+end, opts)
+map("n", "<C-j>", function()
+	navigate("j", "D")
+end, opts)
+map("n", "<C-k>", function()
+	navigate("k", "U")
+end, opts)
+map("n", "<C-l>", function()
+	navigate("l", "R")
+end, opts)
 
 -- Resize with arrows
 map("n", "<C-Up>", ":resize -2<CR>", opts)
@@ -47,6 +66,19 @@ map("n", "<leader>x", ":bd<CR>", opts)
 
 -- Save the current buffer
 map("n", "<leader>w", ":w<CR>", opts)
+
+map("n", "<leader>ff", function()
+	require("config.picker").find_files()
+end, { noremap = true, silent = true, desc = "Find Files" })
+map("n", "<leader>fg", function()
+	require("config.picker").git_files()
+end, { noremap = true, silent = true, desc = "Find Git Files" })
+map("n", "<leader>fh", function()
+	require("config.picker").recent_files()
+end, { noremap = true, silent = true, desc = "Recent Files" })
+map("n", "<leader>gg", function()
+	require("config.picker").grep()
+end, { noremap = true, silent = true, desc = "Live Grep" })
 
 -- Execute the current buffer if possible
 map("n", "<leader>!", ":!./%<CR>", opts)

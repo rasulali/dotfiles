@@ -3,38 +3,15 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt HIST_IGNORE_ALL_DUPS
 
-# Homebrew
-export HOMEBREW_NO_ENV_HINTS=1
-
-# Ollama
-export OLLAMA_KEEP_ALIVE=60
-
 # Prompt
+fpath+=("$HOME/.zsh/typewritten")
 autoload -U promptinit; promptinit
 prompt typewritten
 TYPEWRITTEN_CURSOR="block"
 TYPEWRITTEN_RELATIVE_PATH="home"
 
-# Enable Colors
+# Colors and completion
 autoload -U colors && colors
-
-# Homebrew adds pbcopy/pbpaste and other macOS CLI tools
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
-
-# Environment variables
-export EDITOR=nvim
-export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
-export CLOUDSDK_PYTHON_SITEPACKAGES=1
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
-export PATH=$PATH:$ANDROID_HOME/platform-tools
-export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH="$HOME/.local/bin:$PATH"
-export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
-export PATH=$JAVA_HOME/bin:$PATH
-
-# Basic auto/tab complete:
 autoload -Uz compinit bashcompinit
 compinit
 bashcompinit
@@ -42,12 +19,17 @@ zstyle ':completion:*' menu select
 zmodload zsh/complist
 _comp_options+=(globdots)
 
-# Auto cd
-setopt autocd
+# Key bindings
+bindkey "^[[1;5C" forward-word
+bindkey "^[[1;5D" backward-word
+bindkey -r '\e'
 
-# yt-dlp
-alias yta='yt-dlp -f bestaudio[ext=m4a] -o "~/Music/Local/%(title)s.%(ext)s"'
-alias ytal='yt-dlp -f bestaudio[ext=m4a] --yes-playlist -o "~/Music/Local/%(playlist)s/%(playlist_index)s - %(title)s.%(ext)s"'
+# Environment
+export EDITOR=nvim
+export OLLAMA_KEEP_ALIVE=60
+export PATH="$HOME/.local/bin:$PATH"
+
+setopt autocd
 
 # eza / ls
 if command -v eza >/dev/null 2>&1; then
@@ -55,12 +37,55 @@ if command -v eza >/dev/null 2>&1; then
   alias ll='eza -lh --icons --group-directories-first --color=auto'
   alias la='eza -lha --icons --group-directories-first --color=auto'
 else
-  alias ls='ls -G'
-  alias ll='ls -lhG'
-  alias la='ls -lhaG'
+  alias ls='ls --color=auto --group-directories-first'
+  alias ll='ls -lh --color=auto --group-directories-first'
+  alias la='ls -lha --color=auto --group-directories-first'
 fi
 
 alias so='source $HOME/.zshrc'
+unalias nrs 2>/dev/null
+nrs() {
+  if [[ "${1:-}" == "--no-flake" ]]; then
+    shift
+    sudo nixos-rebuild switch "$@"
+  else
+    sudo nixos-rebuild switch --flake /etc/nixos#Polaris "$@"
+  fi
+}
+ngc() {
+  local keep=7
+
+  while (( $# )); do
+    case "$1" in
+      --keep|-k)
+        if [[ -z "${2:-}" || ! "$2" == <-> ]]; then
+          print -u2 'Usage: ngc [--keep COUNT]'
+          return 2
+        fi
+        keep="$2"
+        shift 2
+        ;;
+      --help|-h)
+        print 'Usage: ngc [--keep COUNT]'
+        print 'Default: keep the latest 7 system generations.'
+        return 0
+        ;;
+      *)
+        print -u2 'Usage: ngc [--keep COUNT]'
+        return 2
+        ;;
+    esac
+  done
+
+  if (( keep < 1 )); then
+    print -u2 'COUNT must be at least 1.'
+    return 2
+  fi
+
+  if sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations "+$keep"; then
+    sudo nix-collect-garbage
+  fi
+}
 alias untar='tar xvf'
 alias rf='rm -rf'
 alias mv='mv -i'
@@ -70,15 +95,6 @@ alias vi='nvim'
 alias v='nvim'
 alias cp='cp -r'
 alias t='tmux'
-alias top='sudo asitop'
-alias cc='claude --dangerously-skip-permissions'
-
-orphs() {
-  command -v brew >/dev/null 2>&1 || { echo "Homebrew not found."; return 1; }
-  echo "Cleaning Homebrew leaves..."
-  brew autoremove
-  brew cleanup
-}
 
 unzipf() {
   if [ -z "$1" ]; then
@@ -87,32 +103,8 @@ unzipf() {
   fi
 
   local zipfile="$1"
-  local folder
-
-  if [ -z "$2" ]; then
-    folder="${zipfile%.zip}"
-  else
-    folder="$2"
-  fi
+  local folder="${2:-${zipfile%.zip}}"
 
   mkdir -p -- "$folder" || return 1
   command unzip "$zipfile" -d "$folder"
 }
-
-# nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-[ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/rasul/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# Docker CLI
-fpath=(/Users/rasul/.docker/completions $fpath)
-
-# Conda
-source /opt/homebrew/Caskroom/miniforge/base/etc/profile.d/conda.sh

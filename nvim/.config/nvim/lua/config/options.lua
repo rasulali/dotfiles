@@ -10,7 +10,6 @@ local options = {
 	expandtab = true,
 	smartindent = true,
 
-	bg = "dark",
 	colorcolumn = "80",
 	title = true,
 
@@ -25,8 +24,9 @@ local options = {
 	splitbelow = true,
 	syntax = "ON",
 	foldmethod = "expr",
-	foldexpr = "nvim_treesitter#foldexpr()",
+	foldexpr = "v:lua.NativeTreesitterFoldexpr()",
 	foldlevel = 99,
+	showmatch = true,
 
 	swapfile = false,
 	backup = false,
@@ -37,8 +37,6 @@ local options = {
 	showmode = false,
 	ignorecase = true,
 	smartcase = true,
-	filetype = "on",
-
 	updatetime = 40,
 
 	termguicolors = true,
