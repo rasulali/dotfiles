@@ -199,6 +199,13 @@
   services.gnome.games.enable = false;
   environment.gnome.excludePackages = with pkgs; [ gnome-tour gnome-user-docs ];
 
+  services.flatpak = {
+    enable = true;
+    remotes = {
+      flathub = "https://dl.flathub.org/repo/flathub.flatpakrepo";
+    };
+  };
+
   programs.firefox.enable = true;
   programs.zsh.enable = true;
   i18n.supportedLocales = [ "en_US.UTF-8/UTF-8" "en_GB.UTF-8/UTF-8" ];
