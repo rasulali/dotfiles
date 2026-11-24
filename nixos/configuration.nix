@@ -194,16 +194,24 @@
   services.fprintd.enable = true;
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  programs.seahorse.enable = true;
   services.gnome.core-apps.enable = false;
   services.gnome.core-developer-tools.enable = false;
   services.gnome.games.enable = false;
   environment.gnome.excludePackages = with pkgs; [ gnome-tour gnome-user-docs ];
 
-  services.flatpak = {
-    enable = true;
-    remotes = {
-      flathub = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-    };
+  xdg.portal.enable = true;
+  services.flatpak.enable = true;
+  systemd.services.flatpak-repo = {
+    description = "Add the Flathub Flatpak remote";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    script = ''
+      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '';
   };
 
   programs.firefox.enable = true;
