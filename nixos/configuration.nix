@@ -203,6 +203,14 @@
 
   xdg.portal.enable = true;
   services.flatpak.enable = true;
+  environment.etc."flatpak/overrides/com.getmailspring.Mailspring".text = ''
+    [Session Bus Policy]
+    org.freedesktop.secrets=talk
+  '';
+  systemd.tmpfiles.rules = [
+    "d /var/lib/flatpak/overrides 0755 root root -"
+    "L+ /var/lib/flatpak/overrides/com.getmailspring.Mailspring - - - - /etc/flatpak/overrides/com.getmailspring.Mailspring"
+  ];
   systemd.services.flatpak-repo = {
     description = "Add the Flathub Flatpak remote";
     wantedBy = [ "multi-user.target" ];
