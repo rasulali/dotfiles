@@ -1,1 +1,0 @@
-Any persistent system or desktop configuration must be declared in `~/.dotfiles/nixos/configuration.nix` so it can be recreated on new NixOS installs, not changed only in the live session or GNOME settings.

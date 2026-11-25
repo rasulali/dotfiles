@@ -184,7 +184,23 @@
     };
   }];
 
-  virtualisation.libvirtd.enable = true;
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu.swtpm.enable = true;
+  };
+  virtualisation.spiceUSBRedirection.enable = true;
+  programs.virt-manager.enable = true;
+
+  virtualisation.docker = {
+    enable = true;
+    daemon.settings = {
+      "log-driver" = "local";
+      "log-opts" = {
+        "max-size" = "20m";
+        "max-file" = "5";
+      };
+    };
+  };
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   console.useXkbConfig = true;
   services.xserver.xkb.options = "caps:escape_shifted_capslock";
@@ -238,6 +254,7 @@
     zip
     unzip
     btrfs-progs
+    docker-compose
     chromium
     gnome-tweaks
     gnome-calculator
