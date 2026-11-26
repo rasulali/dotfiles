@@ -6,11 +6,64 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
-  outputs = { nixpkgs, ... }@inputs: {
+  outputs = { nixpkgs, ... }@inputs:
+  let
+    system = "x86_64-linux";
+    pkgs = nixpkgs.legacyPackages.${system};
+    extensionSrc = pkgs.fetchFromGitHub {
+      owner = "rasulali";
+      repo = "auto-cpufreq-gnome";
+      rev = "88b176d8cf8551d80363fa42385d6019a2530805";
+      hash = "sha256-hrCyAlipW2U2T1jBfl0a9jaZDUEhh/pAlWBeVEHcshI=";
+    };
+    extensionMetadata = builtins.fromJSON (builtins.readFile "${extensionSrc}/metadata.json");
+    autoCpuFreqGnome = pkgs.stdenvNoCC.mkDerivation {
+      pname = "auto-cpufreq-gnome-extension";
+      version = toString extensionMetadata.version;
+      src = extensionSrc;
+      dontUnpack = true;
+      dontBuild = true;
+
+      installPhase = ''
+        extensionDir="$out/share/gnome-shell/extensions/${extensionMetadata.uuid}"
+        mkdir -p "$extensionDir"
+        cp -R "$src"/. "$extensionDir"/
+      '';
+
+      passthru = {
+        uuid = extensionMetadata.uuid;
+        shellVersions = extensionMetadata."shell-version";
+      };
+
+      meta = {
+        description = "GNOME Shell controls for auto-cpufreq";
+        homepage = "https://github.com/rasulali/auto-cpufreq-gnome";
+        platforms = pkgs.lib.platforms.linux;
+      };
+    };
+  in {
+    packages.${system}.auto-cpufreq-gnome = autoCpuFreqGnome;
+
     nixosConfigurations.Polaris = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; };
+      inherit system;
+      specialArgs = {
+        inherit inputs;
+        autoCpuFreqGnomePackage = autoCpuFreqGnome;
+      };
       modules = [
         ./configuration.nix
+        ({ config, lib, pkgs, autoCpuFreqGnomePackage, ... }: {
+          options.programs.auto-cpufreq-gnome.enable = lib.mkEnableOption "the Auto-cpufreq GNOME Shell extension";
+
+          config.assertions = [
+            {
+              assertion =
+                !config.programs.auto-cpufreq-gnome.enable
+                || builtins.elem (lib.versions.major pkgs.gnome-shell.version) autoCpuFreqGnomePackage.shellVersions;
+              message = "The Auto-cpufreq GNOME extension does not declare support for this GNOME Shell version.";
+            }
+          ];
+        })
       ];
     };
   };

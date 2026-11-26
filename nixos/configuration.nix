@@ -1,4 +1,4 @@
-{ config, lib, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, autoCpuFreqGnomePackage, ... }:
 
 {
   imports = [
@@ -22,7 +22,7 @@
   boot.tmp.useTmpfs = true;
   time.timeZone = "Asia/Baku";
   users.users.rasul = {
-    description = "Rasul Aliyev";
+    description = "Rəsul Əliyev";
     isNormalUser = true;
     shell = pkgs.zsh;
     extraGroups = [ "wheel" "networkmanager" "libvirtd" ];
@@ -30,7 +30,10 @@
 
   # GNOME preferences
   programs.dconf.profiles.user.databases = [{
-    locks = [ "/org/gnome/desktop/input-sources/xkb-options" ];
+    locks = [
+      "/org/gnome/desktop/input-sources/xkb-options"
+      "/org/gnome/shell/enabled-extensions"
+    ];
     settings = {
       "org/gnome/desktop/a11y/applications" = {
         screen-magnifier-enabled = false;
@@ -162,6 +165,11 @@
         sleep-inactive-ac-type = "nothing";
         sleep-inactive-battery-timeout = lib.gvariant.mkUint32 1800;
       };
+      "org/gnome/shell" = {
+        always-show-log-out = true;
+      } // lib.optionalAttrs config.programs.auto-cpufreq-gnome.enable {
+        enabled-extensions = [ autoCpuFreqGnomePackage.uuid ];
+      };
       "org/gnome/shell/keybindings" = {
         focus-active-notification = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
         screenshot = [ "<Super>s" ];
@@ -208,6 +216,9 @@
   networking.networkmanager.enable = true;
 
   services.fprintd.enable = true;
+  services.auto-cpufreq.enable = true;
+  services.power-profiles-daemon.enable = lib.mkForce false;
+  programs.auto-cpufreq-gnome.enable = true;
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
   services.gnome.gnome-keyring.enable = true;
@@ -242,7 +253,7 @@
   programs.zsh.enable = true;
   i18n.supportedLocales = [ "en_US.UTF-8/UTF-8" "en_GB.UTF-8/UTF-8" ];
 
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = (with pkgs; [
     neovim
     lazygit
     git
@@ -250,6 +261,7 @@
     ripgrep
     fzf
     fd
+    wl-clipboard
     eza
     zip
     unzip
@@ -299,7 +311,7 @@
       };
     })
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
-  ];
+  ]) ++ lib.optionals config.programs.auto-cpufreq-gnome.enable [ autoCpuFreqGnomePackage ];
 
   system.stateVersion = "26.05";
 }
