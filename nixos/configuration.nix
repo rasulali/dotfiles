@@ -30,10 +30,7 @@
 
   # GNOME preferences
   programs.dconf.profiles.user.databases = [{
-    locks = [
-      "/org/gnome/desktop/input-sources/xkb-options"
-      "/org/gnome/shell/enabled-extensions"
-    ];
+    locks = [ "/org/gnome/desktop/input-sources/xkb-options" ];
     settings = {
       "org/gnome/desktop/a11y/applications" = {
         screen-magnifier-enabled = false;
@@ -269,6 +266,7 @@
     docker-compose
     chromium
     gnome-tweaks
+    power-profiles-daemon
     gnome-calculator
     gnome-calendar
     snapshot
