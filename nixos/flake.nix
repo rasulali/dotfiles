@@ -5,6 +5,10 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    codex-nix.url = "github:SecBear/codex-nix";
+    antigravity-nix.url = "github:jacopone/antigravity-nix/v2.35.2-4585983447007232";
+    nix-claude-code.url = "github:ryoppippi/nix-claude-code";
+    opencode.url = "github:anomalyco/opencode/v2.4.2";
   };
   outputs = { nixpkgs, ... }@inputs:
   let

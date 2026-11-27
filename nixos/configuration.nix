@@ -137,7 +137,6 @@
       "org/gnome/settings-daemon/plugins/media-keys" = {
         custom-keybindings = [
           "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
-          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/"
         ];
         home = [ "<Super>e" ];
         logout = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
@@ -152,11 +151,6 @@
         binding = "<Super>Return";
         command = "ghostty";
         name = "Terminal";
-      };
-      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1" = {
-        binding = "";
-        command = "zen-beta";
-        name = "Browser";
       };
       "org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-ac-type = "nothing";
@@ -213,6 +207,7 @@
   networking.networkmanager.enable = true;
 
   services.fprintd.enable = true;
+  security.pam.services.polkit-1.fprintAuth = true;
   services.auto-cpufreq.enable = true;
   services.power-profiles-daemon.enable = lib.mkForce false;
   programs.auto-cpufreq-gnome.enable = true;
@@ -309,6 +304,14 @@
       };
     })
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
+    inputs.codex-nix.packages."${pkgs.stdenv.hostPlatform.system}".default
+    inputs.antigravity-nix.packages."${pkgs.stdenv.hostPlatform.system}".google-antigravity-cli
+    inputs.nix-claude-code.packages."${pkgs.stdenv.hostPlatform.system}".latest
+    (inputs.opencode.packages."${pkgs.stdenv.hostPlatform.system}".default.override {
+      node_modules = inputs.opencode.packages."${pkgs.stdenv.hostPlatform.system}".node_modules_updater.override {
+        hash = "sha256-RXrwbOwbYAHuofiv5pgvXCmXlbNhOCrvLmDOT8FjiNs=";
+      };
+    })
   ]) ++ lib.optionals config.programs.auto-cpufreq-gnome.enable [ autoCpuFreqGnomePackage ];
 
   system.stateVersion = "26.05";
