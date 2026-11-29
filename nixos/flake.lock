@@ -145,6 +145,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-vllm": {
+      "locked": {
+        "lastModified": 1795925868,
+        "narHash": "sha256-goWatB2okBx/aT52TMG8Q/0k4Jjer+90eTsmaKylD9s=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "113c61690ba6e41a3ad5d24e97c0e34f87667543",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1785747939,
@@ -234,6 +250,7 @@
         "codex-nix": "codex-nix",
         "nix-claude-code": "nix-claude-code",
         "nixpkgs": "nixpkgs_4",
+        "nixpkgs-vllm": "nixpkgs-vllm",
         "opencode": "opencode",
         "zen-browser": "zen-browser"
       }

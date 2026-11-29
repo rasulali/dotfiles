@@ -25,7 +25,7 @@
     description = "Rəsul Əliyev";
     isNormalUser = true;
     shell = pkgs.zsh;
-    extraGroups = [ "wheel" "networkmanager" "libvirtd" ];
+    extraGroups = [ "wheel" "networkmanager" "libvirtd" "docker" ];
   };
 
   programs.dconf.profiles.user.databases = [{
@@ -202,13 +202,15 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nixpkgs.config.android_sdk.accept_license = true;
   nixpkgs.config.allowUnfreePredicate = pkg:
-    (pkg.meta.homepage or null) == "https://developer.android.com/tools";
+    (pkg.meta.homepage or null) == "https://developer.android.com/tools"
+    || lib.getName pkg == "lmstudio";
   programs.java.enable = true;
   environment.variables.ANDROID_HOME = "${pkgs.androidenv.androidPkgs.androidsdk}/libexec/android-sdk";
   console.useXkbConfig = true;
   services.xserver.xkb.options = "caps:escape_shifted_capslock";
   boot.kernelPackages = pkgs.linuxPackages_latest;
   networking.networkmanager.enable = true;
+  services.tailscale.enable = true;
 
   services.fprintd.enable = true;
   security.pam.services.polkit-1.fprintAuth = true;
@@ -276,6 +278,10 @@
     unzip
     btrfs-progs
     docker-compose
+    ollama
+    lmstudio
+    llama-cpp-vulkan
+    inputs.nixpkgs-vllm.legacyPackages."${pkgs.stdenv.hostPlatform.system}".vllm
     chromium
     fragments
     gnome-tweaks
