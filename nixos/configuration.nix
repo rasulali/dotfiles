@@ -28,7 +28,6 @@
     extraGroups = [ "wheel" "networkmanager" "libvirtd" ];
   };
 
-  # GNOME preferences
   programs.dconf.profiles.user.databases = [{
     locks = [ "/org/gnome/desktop/input-sources/xkb-options" ];
     settings = {
@@ -201,6 +200,11 @@
     };
   };
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.android_sdk.accept_license = true;
+  nixpkgs.config.allowUnfreePredicate = pkg:
+    (pkg.meta.homepage or null) == "https://developer.android.com/tools";
+  programs.java.enable = true;
+  environment.variables.ANDROID_HOME = "${pkgs.androidenv.androidPkgs.androidsdk}/libexec/android-sdk";
   console.useXkbConfig = true;
   services.xserver.xkb.options = "caps:escape_shifted_capslock";
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -251,6 +255,19 @@
     git
     gh
     ripgrep
+    curl
+    wget
+    jq
+    nodejs
+    bun
+    pnpm
+    go
+    golangci-lint
+    python3
+    uv
+    ruff
+    android-tools
+    androidenv.androidPkgs.androidsdk
     fzf
     fd
     wl-clipboard
@@ -260,6 +277,7 @@
     btrfs-progs
     docker-compose
     chromium
+    fragments
     gnome-tweaks
     power-profiles-daemon
     gnome-calculator

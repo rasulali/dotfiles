@@ -17,8 +17,8 @@
     extensionSrc = pkgs.fetchFromGitHub {
       owner = "rasulali";
       repo = "auto-cpufreq-gnome";
-      rev = "88b176d8cf8551d80363fa42385d6019a2530805";
-      hash = "sha256-hrCyAlipW2U2T1jBfl0a9jaZDUEhh/pAlWBeVEHcshI=";
+      rev = "ed95259bc0dead76ec21ac836e66304115cfb979";
+      hash = "sha256-gq6eGmheo1iqkF9DNkTooUPYHiBmbKX95Rx6eEP+dJA=";
     };
     extensionMetadata = builtins.fromJSON (builtins.readFile "${extensionSrc}/metadata.json");
     autoCpuFreqGnome = pkgs.stdenvNoCC.mkDerivation {
