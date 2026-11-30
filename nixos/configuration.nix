@@ -1,5 +1,8 @@
-{ config, lib, pkgs, inputs, autoCpuFreqGnomePackage, ... }:
+{ config, lib, pkgs, inputs, utils, autoCpuFreqGnomePackage, ... }:
 
+let
+  disableAudioLeds = false;
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -209,6 +212,25 @@
   console.useXkbConfig = true;
   services.xserver.xkb.options = "caps:escape_shifted_capslock";
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  systemd.services.thinkpad-mic-led = lib.mkIf (!disableAudioLeds) (let
+    hda = "/dev/snd/by-path/pci-0000:07:00.6";
+    acp = "/dev/snd/by-path/pci-0000:07:00.5-platform-acp_pdm_mach.0";
+    devices = map (path: "${utils.escapeSystemdPath path}.device") [ hda acp ];
+  in {
+    description = "Initialize the ThinkPad digital microphone mute indicator";
+    wantedBy = [ "multi-user.target" ];
+    requires = devices;
+    after = devices;
+    before = [ "display-manager.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = ''${pkgs.alsa-utils}/bin/alsaucm -c hw:${hda} set _fboot ""'';
+    };
+  });
+  services.udev.extraRules = lib.mkIf disableAudioLeds ''
+    ACTION=="add", SUBSYSTEM=="leds", KERNEL=="platform::mute|platform::micmute", ATTR{trigger}="none", ATTR{brightness}="0"
+  '';
   networking.networkmanager.enable = true;
   services.tailscale.enable = true;
 
