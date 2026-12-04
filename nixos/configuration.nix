@@ -278,6 +278,7 @@ in
     lazygit
     git
     gh
+    oci-cli
     ripgrep
     curl
     wget
@@ -303,7 +304,7 @@ in
     ollama
     lmstudio
     llama-cpp-vulkan
-    inputs.nixpkgs-vllm.legacyPackages."${pkgs.stdenv.hostPlatform.system}".vllm
+    vllm
     chromium
     fragments
     gnome-tweaks
@@ -360,5 +361,5 @@ in
     })
   ]) ++ lib.optionals config.programs.auto-cpufreq-gnome.enable [ autoCpuFreqGnomePackage ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

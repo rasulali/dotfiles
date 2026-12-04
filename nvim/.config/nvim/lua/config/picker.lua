@@ -105,6 +105,10 @@ local function close_picker(state)
 		return
 	end
 	state.closed = true
+	local current_win = vim.api.nvim_get_current_win()
+	if current_win == state.input_win or current_win == state.results_win then
+		vim.cmd.stopinsert()
+	end
 	if state.process then
 		pcall(function()
 			state.process:kill(15)
@@ -148,7 +152,6 @@ local function select_entry(state)
 	if not entry then
 		return
 	end
-	vim.cmd.stopinsert()
 	close_picker(state)
 	local path = entry.path
 	local full_path = path:sub(1, 1) == "/" and path or (root .. "/" .. path)
@@ -228,12 +231,12 @@ local function create_picker(title)
 	local function key(mode, lhs, rhs)
 		vim.keymap.set(mode, lhs, rhs, { buffer = input_buf, silent = true, nowait = true })
 	end
-	key({ "i", "n" }, "<Esc>", function()
+	local function cancel()
 		close_picker(state)
-	end)
-	key("i", "<C-c>", function()
-		close_picker(state)
-	end)
+	end
+	key({ "i", "n" }, "<Esc>", cancel)
+	key("i", "<C-c>", cancel)
+	vim.keymap.set({ "i", "n" }, "<Esc>", cancel, { buffer = results_buf, silent = true, nowait = true })
 	key("i", "<CR>", function()
 		select_entry(state)
 	end)

@@ -45,12 +45,49 @@ fi
 alias so='source $HOME/.zshrc'
 unalias nrs 2>/dev/null
 nrs() {
-  if [[ "${1:-}" == "--no-flake" ]]; then
-    shift
-    sudo nixos-rebuild switch "$@"
-  else
-    sudo nixos-rebuild switch --flake /etc/nixos#Polaris "$@"
+  case "${1:-}" in
+    --no-flake)
+      shift
+      sudo nixos-rebuild switch "$@"
+      return
+      ;;
+    --dry)
+      if (( $# != 1 )); then
+        print -ru2 -- 'Usage: nrs --dry'
+        return 2
+      fi
+      ;;
+    -h|--help)
+      print -r -- 'Usage: nrs [nixos-rebuild options] | nrs --dry | nrs --no-flake [nixos-rebuild options]'
+      print -r -- '--dry refreshes the nixpkgs pin and copies the configuration to /etc/nixos without rebuilding.'
+      return
+      ;;
+  esac
+
+  local config_dir="$HOME/.dotfiles/nixos"
+  local system_dir=/etc/nixos
+  local file
+  local -a config_files=(
+    "$config_dir/configuration.nix"
+    "$config_dir/flake.nix"
+    "$config_dir/flake.lock"
+  )
+
+  for file in "${config_files[@]}"; do
+    if [[ ! -f "$file" || ! -r "$file" ]]; then
+      print -ru2 -- "nrs: missing or unreadable config file: $file"
+      return 1
+    fi
+  done
+
+  nix flake update nixpkgs --refresh --flake "$config_dir" || return
+  sudo install -m 0644 -- "${config_files[@]}" "$system_dir/" || return
+
+  if [[ "${1:-}" == --dry ]]; then
+    return 0
   fi
+
+  sudo nixos-rebuild switch --flake "${system_dir}#Polaris" "$@"
 }
 ngc() {
   local keep=7
