@@ -35,11 +35,11 @@ in
     locks = [ "/org/gnome/desktop/input-sources/xkb-options" ];
     settings = {
       "org/gnome/desktop/a11y/applications" = {
-        screen-magnifier-enabled = false;
+        screen-magnifier-enabled = true;
       };
       "org/gnome/desktop/a11y/magnifier" = {
         cross-hairs-length = lib.gvariant.mkInt32 58;
-        mag-factor = 1.25;
+        mag-factor = 1.0;
         scroll-at-edges = false;
       };
       "org/gnome/desktop/calendar" = { show-weekdate = false; };
@@ -47,7 +47,7 @@ in
         color-scheme = "prefer-dark";
         enable-hot-corners = false;
         show-battery-percentage = true;
-        toolkit-accessibility = false;
+        toolkit-accessibility = true;
       };
       "org/gnome/desktop/input-sources" = {
         sources = lib.gvariant.mkArray [
