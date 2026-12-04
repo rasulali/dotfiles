@@ -143,8 +143,8 @@ in
         home = [ "<Super>e" ];
         logout = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
         magnifier = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
-        magnifier-zoom-in = [ "<Shift>equal" ];
-        magnifier-zoom-out = [ "<Shift>minus" ];
+        magnifier-zoom-in = [ "<Shift><Super>equal" ];
+        magnifier-zoom-out = [ "<Shift><Super>minus" ];
         search = [ "<Super>space" ];
         screenreader = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
         www = [ "<Super>f" ];

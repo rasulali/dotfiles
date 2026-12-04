@@ -18,7 +18,9 @@ map("n", "<A-k>", ":m .-2<CR>", opts)
 map("n", "<A-y>", ":t .<CR>", opts)
 
 -- Toggle Neovim's built-in file explorer sidebar.
-map("n", "<A-n>", "<Cmd>Lexplore!<CR>", { noremap = true, silent = true, desc = "Toggle File Explorer" })
+map("n", "<A-n>", function()
+	require("config.explorer").toggle()
+end, { silent = true, desc = "Toggle File Explorer" })
 
 -- Insert empty line(s)
 map("n", "<leader>o", "'m`' . v:count1 . 'o<Esc>``'", opts_expr)
