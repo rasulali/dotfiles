@@ -209,6 +209,9 @@ in
     || lib.getName pkg == "lmstudio";
   programs.java.enable = true;
   environment.variables.ANDROID_HOME = "${pkgs.androidenv.androidPkgs.androidsdk}/libexec/android-sdk";
+  environment.variables.GOPATH = "$HOME/.local/share/go";
+  environment.variables.GOMODCACHE = "$HOME/.cache/go/mod";
+  environment.variables.GOBIN = "$HOME/.local/bin";
   console.useXkbConfig = true;
   services.xserver.xkb.options = "caps:escape_shifted_capslock";
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -233,6 +236,7 @@ in
   '';
   networking.networkmanager.enable = true;
   services.tailscale.enable = true;
+  services.postgresql.enable = true;
 
   services.fprintd.enable = true;
   security.pam.services.polkit-1.fprintAuth = true;
@@ -269,6 +273,10 @@ in
     '';
   };
 
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
   programs.firefox.enable = true;
   programs.zsh.enable = true;
   i18n.supportedLocales = [ "en_US.UTF-8/UTF-8" "en_GB.UTF-8/UTF-8" ];
@@ -299,6 +307,7 @@ in
     eza
     zip
     unzip
+    ffmpeg
     btrfs-progs
     docker-compose
     ollama
@@ -317,6 +326,7 @@ in
     nautilus
     gnome-weather
     apostrophe
+    leaf-markdown-viewer
     bitwarden-desktop
     tmux
     stow

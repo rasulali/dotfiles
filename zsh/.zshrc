@@ -80,7 +80,19 @@ nrs() {
     fi
   done
 
-  nix flake update nixpkgs --refresh --flake "$config_dir" || return
+  local update_config=${NIX_CONFIG-} github_token
+  if (( $+commands[gh] )) && github_token=$(gh auth token --hostname github.com 2>/dev/null); then
+    update_config+=$'\n'"extra-access-tokens = github.com/NixOS/nixpkgs=$github_token"
+  fi
+
+  local update_log update_status=0
+  update_log=$(NIX_CONFIG="$update_config" nix flake update nixpkgs --refresh --flake "$config_dir" 2>&1) || update_status=$?
+  if (( update_status != 0 )) && [[ "$update_log" == *'API rate limit exceeded'* ]]; then
+    print -ru2 -- 'nrs: GitHub rate limit reached. Skipping the package update and using the existing flake.lock.'
+  else
+    [[ -z "$update_log" ]] || print -ru2 -- "$update_log"
+    (( update_status == 0 )) || return "$update_status"
+  fi
   sudo install -m 0644 -- "${config_files[@]}" "$system_dir/" || return
 
   if [[ "${1:-}" == --dry ]]; then
